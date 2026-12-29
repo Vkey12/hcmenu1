@@ -7,7 +7,7 @@
 <meta name="description" content="The Hidden Creek menu: dishes, platters, snacks and drinks with prices in Kenyan shillings.">
 <meta name="theme-color" content="#0c1a14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1a14'/%3E%3Cpath d='M2 18c3-1 5 1 8 0s5-3 8-2 4 1 4 1v3H2z' fill='%234fae85'/%3E%3Cpath d='M6 15l4-7 3 5 2-3 4 5z' fill='%23e8854a'/%3E%3C/svg%3E">
-<meta name="claude:search" content="A one-page restaurant menu for Hidden Creek, made to open from a QR code on a phone. A big round walnut dining table, cut in half by the screen edge, is set with plates of food and cutlery and turns like a lazy Susan as you scroll. Dishes with photos and prices in Kenyan shillings curve around the table rim, grouped into main dishes, goat, platters, snacks, specials, sides and drinks, with sticky category navigation and instant search.">
+<meta name="claude:search" content="A one-page restaurant menu for Hidden Creek, made to open from a QR code on a phone. A big round walnut dining table, cut in half by the screen edge, is set with plates of food and cutlery and turns like a lazy Susan as you scroll. Dishes with photos and prices in Kenyan shillings curve around the table rim, grouped into choma or wet fry, sharing platters, sides, snacks and drinks, with sticky category navigation and instant search.">
 <link rel="preload" as="image" href="table.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -139,7 +139,11 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
 footer{position:relative;z-index:2;padding:8px 16px calc(48px + env(safe-area-inset-bottom));color:var(--sage);font-size:13.5px}
 footer p{margin:0 0 8px}
 footer b{color:var(--cream);font-weight:600}
-footer a{color:var(--orange);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.totop{display:inline-flex;align-items:center;gap:12px;margin-top:14px;min-height:50px;padding:6px 22px 6px 7px;border-radius:99px;border:1px solid var(--line2);background:var(--bg2);color:var(--ivory);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:background .2s,border-color .2s,transform .2s}
+.totop .ar{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--orange);color:var(--bg)}
+.totop svg{transition:transform .2s}
+.totop:active{transform:scale(.97)}
+@media (hover:hover){.totop:hover{background:var(--bg3);border-color:var(--sage2)}.totop:hover svg{transform:translateY(-3px)}}
 
 @media (max-width:380px){
  #hero{padding-left:16px;padding-right:16px}
@@ -183,10 +187,10 @@ footer a{color:var(--orange);font-weight:600;text-decoration:none;display:inline
       <h1>Pull up a <em>chair</em>.</h1>
     </div>
     <figure class="feature">
-      <div class="dish"><img src="i/lunch-platter.webp" alt="Lunch Creek Platter: grilled meat, roasted tomatoes and red onion" width="240" height="240" fetchpriority="high"></div>
-      <figcaption><b>Lunch Creek Platter</b><span>KES 3,000</span></figcaption>
+      <div class="dish"><img src="i/lunch-platter.webp" alt="Platter for 4: grilled meat, roasted tomatoes and red onion" width="240" height="240" fetchpriority="high"></div>
+      <figcaption><b>Platter for 4</b><span>KES 3,000</span></figcaption>
     </figure>
-    <p class="lede">From morning tea and mandazi to mbuzi choma and platters for the whole table. Scroll, and the table turns with you. <b>All prices are in Kenyan shillings and are what you pay.</b></p>
+    <p class="lede">From morning chai and mandazi to mbuzi choma and platters for the whole table. Scroll, and the table turns with you. Choma and wet fry come with ugali and your choice of cabbage or sukuma wiki. <b>All prices are in Kenyan shillings and are what you pay.</b></p>
     <button class="cue" type="button" id="cue">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>
       Explore the menu <small id="cue-n"></small>
@@ -216,7 +220,7 @@ footer a{color:var(--orange);font-weight:600;text-decoration:none;display:inline
   <div id="empty" hidden>
     <div class="ep arc" aria-hidden="true"></div>
     <h2 class="serif arc">Nothing on the table for “<span id="eq"></span>”</h2>
-    <p class="arc">Try another name, such as chapati, tea or fish.</p>
+    <p class="arc">Try another name, such as chapo, chai or fish.</p>
     <div class="arc"><button type="button" id="eclear">Clear search</button></div>
   </div>
   <div id="items"></div>
@@ -226,22 +230,19 @@ footer a{color:var(--orange);font-weight:600;text-decoration:none;display:inline
 <footer>
   <p class="arc"><b>Serving at Oasis Bar and Nest Bar.</b> Pictures are for illustration.</p>
   <p class="arc">Prices in Kenyan shillings (KES).</p>
-  <p class="arc"><a href="#hero" id="totop">Back to top ↑</a></p>
+  <p class="arc"><a class="totop" href="#hero" id="totop"><span class="ar" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 12l7-7 7 7"/></svg></span>Back to top</a></p>
 </footer>
 
 <script>
 {
 const P=1;
-/* [category, [[name, price KES, popular, note, photo]]] */
+/* [category, [[name, price KES, popular, note, photo, extra search words]]] */
 const M=[
- ["Main dishes",[["Chips half",100,0,"","chips"],["Pilau plain",200,0,"","pilau"],["Smokie Special",200,0,"","smokies"],["Ugali Mix",280,0,"","ugali-mix"],["Mbuzi choma & Ugali",600,P,"","choma"],["Ugali Kienyeji",150,0,"","ugali"],["Rice Special",280,0,"","rice-special"],["Pilau Special",300,0,"","pilau"],["Dry Fry Fish",750,0,"","fish-dry"],["Ugali Greens",100,0,"","greens"],["Chips Plain",200,P,"","chips"],["Chips Masala",250,0,"","chips-masala"],["Wet Fry Fish",750,0,"","fish-wet"],["Rice Plain",250,0,"","rice"],["Roasted Potatoes",200,0,"","potatoes"],["Vegetable Rice",300,0,"","veg-rice"],["Wet Fry Chicken Kienyeji",650,0,"","chicken-kienyeji"],["Wet Fry Chicken Broiler",400,P,"","chicken-broiler"],["Beef Wet Fry",550,0,"","beef-wet"],["Matumbo",400,0,"","matumbo"],["Pork Chops",450,0,"","pork-chops"],["Pork Ribs",450,0,"","pork-ribs"],["Mbuzi Ribs",450,0,"","mbuzi-ribs"]]],
- ["Mbuzi (goat)",[["1/4 Mbuzi Dry Fry",600,0,"","mbuzi-dry"],["1/4 Mbuzi Wet Fry",600,0,"","mbuzi-wet"]]],
- ["Platters",[["Breakfast Creek Platter",600,0,"2 people","breakfast-platter"],["Breakfast Creek Platter",1200,0,"4 people","breakfast-platter"],["Lunch Creek Platter",3000,0,"4 to 5 people","lunch-platter"]]],
- ["Snacks",[["Fried Eggs",50,0,"","egg"],["Mandazi",50,P,"","mandazi"],["Chapati",100,P,"","chapati"],["Samosa",70,0,"","samosa"],["Sausage",100,P,"","sausage"],["Smokies",100,0,"","smokies"],["Toast Bread",50,0,"","toast"],["Pancake",80,0,"","pancake"],["Nduma",50,0,"","nduma"],["Sweet Potatoes",50,0,"","sweet-potato"]]],
- ["Specials",[["Samosa Special",200,P,"","samosa-special"],["Sausage Special",200,P,"","sausage-special"],["Special Kebab",200,0,"","kebab"],["Special Egg",150,P,"","egg"]]],
- ["Accompaniments",[["Kienyeji",50,P,"","ugali"],["Soup",50,P,"",""],["Ugali",50,P,"","ugali"],["Brown Ugali",100,0,"","ugali"],["Rice",150,0,"","rice"],["Vegetable Rice (side)",200,0,"","veg-rice"],["Spaghetti",200,0,"","spaghetti"]]],
- ["Beverages",[["Afia",100,0,"",""],["Pick & Pill",400,0,"",""],["Tea Cup",50,P,"","tea"],["Tea Special",150,0,"","tea"],["Tea Mug",80,0,"","tea"],["Tea Pot",100,0,"","tea-pot"],["Tea Masala",80,0,"","masala-tea"],["Black Coffee",60,0,"","coffee"],["Blended Juice",150,0,"","juice"],["Mursik",100,P,"","mursik"],["Fresh Milk",100,0,"","milk"],["Dawa Drink",100,0,"","dawa"],["Del Monte",400,P,"","delmonte"]]],
- ["More dishes",[["Minute Maid",120,P,"400 ml","b-minute-maid"],["Minute Maid",200,P,"1 litre","b-minute-maid"],["Soda",80,P,"350 ml","b-fanta"],["Soda",100,P,"300 ml","b-fanta"],["Soda",150,P,"500 ml","b-fanta"],["Soda",200,P,"1 litre","b-fanta"],["Soda",300,P,"2 litres","b-fanta"],["Predator",100,0,"",""],["Water",100,P,"500 ml","water"],["Water",150,P,"1 litre","water"],["Beef",500,0,"1/4 kg","choma"],["Beef",1000,0,"1/2 kg","choma"],["Beef",2000,0,"1 kg","choma"],["Chicken broiler 1/4",400,P,"","chicken-broiler"],["Fish Fry",700,0,"","fish-dry"],["Beef Stew & Rice",400,0,"","rice-special"],["Chicken Curry",550,0,"","chicken-kienyeji"],["English Breakfast",500,0,"","breakfast-platter"],["Sukuma Wiki",100,0,"","greens"],["Kachumbari",50,0,"",""],["Coffee",100,P,"","coffee"]]]
+ ["Choma or wet fry",[["Mbuzi choma",600,P,"1/4 kg","choma","goat dry fry"],["Mbuzi wet fry",650,0,"1/4 kg","mbuzi-wet","goat"],["Chicken (broiler)",400,P,"","chicken-broiler"],["Chicken (kienyeji)",650,0,"","chicken-kienyeji"],["Beef",550,0,"","beef-wet"],["Fish",750,0,"","fish-dry"]]],
+ ["Sharing platters",[["Platter for 2",1500,0,"","lunch-platter"],["Platter for 4",3000,0,"","lunch-platter"]]],
+ ["Sides",[["Ugali",50,P,"","ugali"],["Chapo",100,P,"","chapati","chapati"],["Chips",200,P,"","chips"]]],
+ ["Snacks",[["Mandazi",100,P,"","mandazi"],["Samosas",200,P,"pair","samosa"],["Sausages",200,P,"pair","sausage"],["Eggs",100,0,"pair","egg"]]],
+ ["Vinywaji · Drinks",[["Soda",100,P,"300 ml","b-fanta"],["Soda",150,P,"500 ml","b-fanta"],["Chai",100,0,"mug","tea","tea"],["Chai",150,0,"pot","tea-pot","tea"],["Black coffee",100,0,"","coffee"],["Mursik",150,P,"","mursik"],["Fresh milk",100,0,"","milk"],["Del Monte",400,P,"1 litre","delmonte","juice"],["Dawa",100,0,"","dawa"],["Water",100,P,"500 ml","water"],["Water",150,P,"1 litre","water"]]]
 ];
 
 const $=id=>document.getElementById(id);
@@ -270,7 +271,7 @@ $("items").innerHTML=M.map(([c,a],i)=>
 /* search index: one entry per item, with its section */
 const secs=M.map(([c,a],i)=>{
  const el=$("s"+i),lis=[...el.querySelectorAll(".it")];
- return {i,el,items:a.map(([n,,,note,img],j)=>({el:lis[j],img,key:norm(`${n} ${note} ${c}`)}))};
+ return {i,el,items:a.map(([n,,,note,img,more=""],j)=>({el:lis[j],img,key:norm(`${n} ${note} ${c} ${more}`)}))};
 });
 
 /* ---------- place settings on the table ---------- */
