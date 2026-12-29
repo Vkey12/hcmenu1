@@ -7,7 +7,7 @@
 <meta name="description" content="The Hidden Creek menu: dishes, platters, snacks and drinks with prices in Kenyan shillings.">
 <meta name="theme-color" content="#0c1a14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1a14'/%3E%3Cpath d='M2 18c3-1 5 1 8 0s5-3 8-2 4 1 4 1v3H2z' fill='%234fae85'/%3E%3Cpath d='M6 15l4-7 3 5 2-3 4 5z' fill='%23e8854a'/%3E%3C/svg%3E">
-<meta name="claude:search" content="A one-page restaurant menu for Hidden Creek, made to open from a QR code on a phone. A big round walnut dining table, cut in half by the screen edge, is set with plates of food and cutlery and turns like a lazy Susan as you scroll. Dishes with photos and prices in Kenyan shillings curve around the table rim, grouped into choma or wet fry, sharing platters, sides, snacks and drinks, with sticky category navigation and instant search.">
+<meta name="claude:search" content="A one-page restaurant menu for Hidden Creek, made to open from a QR code on a phone. A big round walnut dining table, cut in half by the screen edge, is set with plates of food and cutlery and turns like a lazy Susan as you scroll. Dishes with photos and prices in Kenyan shillings curve around the table rim, grouped into choma or wet fry, sharing platters, sides, snacks and drinks, followed by a bar section where a bottle empties as you scroll, with sticky category navigation and instant search.">
 <link rel="preload" as="image" href="table.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,6 +145,35 @@ footer b{color:var(--cream);font-weight:600}
 .totop:active{transform:scale(.97)}
 @media (hover:hover){.totop:hover{background:var(--bg3);border-color:var(--sage2)}.totop:hover svg{transform:translateY(-3px)}}
 
+/* ---------- The Bar: the room turns amber, the table leaves, a bottle empties as you scroll ---------- */
+#amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:
+ radial-gradient(90% 55% at 0% 62%,#6b3a16 0%,#3a1f10 45%,transparent 78%),
+ radial-gradient(70% 40% at 100% 0%,#3b2212 0%,transparent 70%),#1a100a}
+#pour{position:fixed;z-index:1;top:0;left:0;pointer-events:none;visibility:hidden;will-change:transform}
+#pour svg{position:absolute;left:0;top:0;overflow:visible;opacity:0;transform:translateX(-46%) rotate(-7deg);transform-origin:50% 100%;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.3,1)}
+#pour svg.on{opacity:1;transform:none}
+#pour text{font-family:var(--serif);text-anchor:middle}
+.pub-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:74vh;min-height:74svh;padding:60px 4px 30px;max-width:600px}
+.pub-in h2{margin:0;font-size:clamp(38px,11vw,72px);line-height:1;color:var(--ivory)}
+.pub-in h2 em{color:#f3b765}
+.pub-in p{margin:14px 0 0;max-width:42ch;font-size:15px;line-height:1.55;color:#cdb79c}
+.pub-in .eyebrow{margin:0 0 8px;font-size:12px;color:#f3b765}
+.pub-in .age b{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:99px;border:1px solid #f3b76580;color:#f3b765;font-size:12.5px}
+#taps{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+#taps button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #7a512e;background:#2c1a0f;color:var(--cream);font-weight:600;font-size:14px;cursor:pointer}
+#taps button:hover{border-color:#f3b765}
+.shelf{padding-bottom:26px}
+.pr{will-change:transform}
+.shelf .sh{padding:44px 0 12px;border-bottom:1px solid #7a512e}
+.shelf h3{margin:0;font-size:27px;line-height:1.08;color:var(--ivory)}
+.shelf .sh p{margin:5px 0 0;font-size:12.5px;color:#cdb79c}
+.shelf ul{list-style:none;margin:0;padding:0}
+.shelf li{padding:13px 0 12px;border-bottom:1px solid #4d321d}
+.shelf h4{margin:0;font-size:15.5px;font-weight:600;line-height:1.25;color:var(--ivory)}
+.sz{display:flex;flex-wrap:wrap;align-items:flex-end;gap:5px 13px;margin-top:5px}
+.sz span{white-space:nowrap;font-size:15px;font-weight:700;line-height:1.25;color:#f3b765;font-variant-numeric:tabular-nums}
+.sz small{display:block;font-size:11.5px;font-weight:500;color:#cdb79c}
+
 @media (max-width:380px){
  #hero{padding-left:16px;padding-right:16px}
  .hd h2{font-size:26px}
@@ -168,6 +197,8 @@ footer b{color:var(--cream);font-weight:600}
 </head>
 <body>
 
+<div id="amb" aria-hidden="true"></div>
+<div id="pour" aria-hidden="true"></div>
 <div id="tw" aria-hidden="true">
   <div class="tshadow"></div>
   <div id="spin"><img class="wood" src="table.webp" alt="" width="1000" height="1000" decoding="async"></div>
@@ -224,6 +255,16 @@ footer b{color:var(--cream);font-weight:600}
     <div class="arc"><button type="button" id="eclear">Clear search</button></div>
   </div>
   <div id="items"></div>
+  <section id="pub" aria-labelledby="pubh">
+    <div class="pub-in" id="pubin">
+      <p class="eyebrow">After the table</p>
+      <h2 class="serif" id="pubh">Now, to<br>the <em>bar</em>.</h2>
+      <p>Keep scrolling and watch the bottle empty. Prices are in Kenyan shillings for the size shown. Ask your server what is in stock.</p>
+      <p class="age"><b>18+</b>Please drink responsibly.</p>
+      <div id="taps"></div>
+    </div>
+    <div id="shelves"></div>
+  </section>
   <div id="pad-bot"></div>
 </main>
 
@@ -244,6 +285,15 @@ const M=[
  ["Snacks",[["Mandazi",100,P,"","mandazi"],["Samosas",200,P,"pair","samosa"],["Sausages",200,P,"pair","sausage"],["Eggs",100,0,"pair","egg"]]],
  ["Vinywaji · Drinks",[["Soda",100,P,"300 ml","b-fanta"],["Soda",150,P,"500 ml","b-fanta"],["Chai",100,0,"mug","tea","tea"],["Chai",150,0,"pot","tea-pot","tea"],["Black coffee",100,0,"","coffee"],["Mursik",150,P,"","mursik"],["Fresh milk",100,0,"","milk"],["Del Monte",400,P,"1 litre","delmonte","juice"],["Dawa",100,0,"","dawa"],["Water",100,P,"500 ml","water"],["Water",150,P,"1 litre","water"]]]
 ];
+/* The Bar: [section, look, [[name, [[size, price KES], ...], extra search words]]]. Add or change drinks here. */
+const B=[
+ ["Beer","beer",[["Tusker Lager",[["500 ml",300],["can",350]]],["Tusker Malt",[["can",350]]],["Tusker Lite",[["can",350]]],["White Cap",[["",300],["can",350]]],["Balozi",[["",300],["can",300]]],["Guinness",[["500 ml",300],["can",350]],"stout"],["Pilsner",[["",300]]],["Heineken",[["",400]]],["Faxe",[["",350]]]]],
+ ["Cider & coolers","cider",[["Tusker Cider",[["can",350]]],["Savanna",[["",350]]],["Manyatta",[["",350]]],["Snapp",[["",300]],"snap"],["Smirnoff Black Ice",[["330 ml can",300]]],["Guarana",[["",300]]],["P. Punch",[["",300]]],["Raspberry",[["",300]]]]],
+ ["Wine","wine",[["Casa Buena",[["750 ml",1500]]],["Caprice",[["750 ml",1500],["1 L",1800]]],["Blackbird",[["750 ml",2000]]]]],
+ ["Whisky","whisky",[["Johnnie Walker Red Label",[["250 ml",1200],["375 ml",1500],["750 ml",3000],["1 L",5500]],"jw"],["Johnnie Walker Black Label",[["250 ml",1500],["375 ml",2250],["750 ml",5000],["1 L",6000]],"jw"],["Black & White",[["250 ml",650],["350 ml",1000],["750 ml",2000],["1 L",3000]]],["VAT 69",[["375 ml",1300],["750 ml",2500]],"vat69"],["Bond 7",[["250 ml",600],["350 ml",1000],["750 ml",1700]],"bond7"],["Grant's",[["750 ml",2800]],"grants"],["Jameson",[["750 ml",4500],["1 L",5500]]],["Jack Daniel's",[["350 ml",3500]],"daniels"],["Singleton 12 years",[["",8000]]]]],
+ ["Gin, vodka & cane","clear",[["Gilbey's Gin",[["250 ml",600],["350 ml",1000],["750 ml",1800]],"gilbeys"],["Gordon's Dry Gin",[["350 ml",1350],["750 ml",2800]],"gordons"],["Gordon's Sicilian Lemon",[["750 ml",2800]],"gordons"],["Smirnoff Vodka",[["250 ml",650],["375 ml",1000],["750 ml",2000]]],["Chrome Vodka",[["750 ml",850]]],["Triple Ace",[["250 ml",350],["750 ml",800]]],["KC Smooth",[["250 ml",400],["350 ml",600],["750 ml",1000]],"kenya cane"],["KC Ginger",[["250 ml",400],["750 ml",1000]],"kenya cane"],["KC Pineapple",[["250 ml",400],["750 ml",1000]],"kenya cane"]]],
+ ["Brandy, rum & cream","brandy",[["Viceroy",[["250 ml",650],["350 ml",1000],["750 ml",2000]]],["Richot",[["250 ml",600],["350 ml",1000],["750 ml",2000]]],["County",[["750 ml",1000]]],["Captain Morgan Gold",[["250 ml",550],["750 ml",1700]]],["Captain Morgan Muck Pit",[["250 ml",600],["750 ml",1500]],"muckpit"],["Amarula",[["375 ml",1500]],"liqueur"]]]
+];
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -257,7 +307,7 @@ const smooth=()=>still.matches?"auto":"smooth";
 
 /* ---------- render ---------- */
 const total=M.reduce((s,[,a])=>s+a.length,0);
-$("cue-n").textContent=`· ${total} items`;
+$("cue-n").textContent=`· ${total} items + the bar`;
 $("chips").innerHTML=M.map(([c],i)=>`<button type="button" data-i="${i}" aria-current="false">${esc(c)}</button>`).join("");
 $("items").innerHTML=M.map(([c,a],i)=>
  `<section class="cat" id="s${i}" data-i="${i}" aria-labelledby="h${i}">`+
@@ -272,6 +322,131 @@ $("items").innerHTML=M.map(([c,a],i)=>
 const secs=M.map(([c,a],i)=>{
  const el=$("s"+i),lis=[...el.querySelectorAll(".it")];
  return {i,el,items:a.map(([n,,,note,img,more=""],j)=>({el:lis[j],img,key:norm(`${n} ${note} ${c} ${more}`)}))};
+});
+
+/* ---------- The Bar ----------
+   Each look is one list of [y, half-width] points. The same list draws the glass and tells the rows how far to step aside. */
+const LOOK={
+ beer:{b:[[0,15],[18,15],[19,13],[120,16],[215,50],[250,53],[545,53],[560,47]],glass:"#7a3d12",liq:"#e59a24",cap:"#d9a441",tag:"Beer",g:[[0,33],[100,28]],ice:0,foam:1},
+ cider:{b:[[0,14],[18,14],[19,12],[165,15],[265,47],[300,49],[545,49],[560,43]],glass:"#5d8f5a",liq:"#f0b95a",cap:"#c9652a",tag:"Cider",g:[[0,28],[100,24]],ice:1},
+ wine:{b:[[0,16],[26,16],[27,14],[165,16],[235,55],[260,57],[548,57],[560,52]],glass:"#2f5a3d",liq:"#8d1f36",cap:"#7a1a2d",tag:"Wine",g:[[0,24],[30,32],[62,3]],ice:0,stem:1},
+ whisky:{b:[[0,20],[44,20],[45,16],[95,17],[140,60],[155,62],[552,62],[560,57]],glass:"#8a5a2a",liq:"#c8701c",cap:"#2a1a10",tag:"Whisky",g:[[30,35],[100,31]],ice:1},
+ clear:{b:[[0,17],[36,17],[37,14],[130,16],[195,54],[215,56],[550,56],[560,51]],glass:"#7fb7b4",liq:"#cfeeea",cap:"#c9d3d3",tag:"Gin",g:[[0,27],[100,27]],ice:1},
+ brandy:{b:[[0,18],[40,18],[41,14],[150,16],[300,62],[430,62],[552,54],[560,49]],glass:"#7a3a1c",liq:"#a8481a",cap:"#d9a441",tag:"Brandy",g:[[0,20],[38,34],[66,3]],ice:0,stem:1}
+};
+const BH=560,GH=100,LT=62,LB=550;            // bottle height, glass height, full and empty liquid lines
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
+const half=(pts,y)=>{
+ if(y<=pts[0][0])return pts[0][1];
+ for(let i=1;i<pts.length;i++)if(y<=pts[i][0]){const [a,p]=pts[i-1],[b,q]=pts[i];return p+(q-p)*ease((y-a)/(b-a))}
+ return pts[pts.length-1][1];
+};
+const outline=(pts,inset)=>{
+ const a=pts[0][0]+(inset?2:0),b=pts[pts.length-1][0]-inset,L=[],Rr=[];
+ for(let y=a;y<b;y+=y<50?1:4){const h=Math.max(1,half(pts,y)-inset);L.push(`${(-h).toFixed(1)} ${y}`);Rr.unshift(`${h.toFixed(1)} ${y}`)}
+ const h=Math.max(1,half(pts,b)-inset);
+ return `M${L.join("L")}L${-h} ${b}L${h} ${b}L${Rr.join("L")}Z`;
+};
+const pub=$("pub"),pubin=$("pubin"),shelvesEl=$("shelves"),pour=$("pour"),amb=$("amb"),PUB=M.length;
+$("chips").insertAdjacentHTML("beforeend",`<button type="button" data-i="${PUB}" aria-current="false">The Bar</button>`);
+$("taps").innerHTML=B.map(([c],i)=>`<button type="button" data-b="${i}">${esc(c)}</button>`).join("");
+shelvesEl.innerHTML=B.map(([c,,a],i)=>
+ `<section class="shelf" aria-labelledby="b${i}"><div class="sh pr"><h3 class="serif" id="b${i}">${esc(c)}</h3><p>${range(a.flatMap(d=>d[1]))}</p></div><ul>`+
+ a.map(([n,z])=>`<li class="pr"><h4>${esc(n)}</h4><div class="sz">${z.map(([s,p])=>`<span>${s?`<small>${esc(s)}</small>`:""}${k(p)}</span>`).join("")}</div></li>`).join("")+`</ul></section>`).join("");
+const shelves=[...shelvesEl.children].map((el,i)=>{
+ const lis=[...el.querySelectorAll("li")];
+ return {el,items:B[i][2].map(([n,z,more=""],j)=>({el:lis[j],key:norm(`${n} ${z.map(x=>x[0]).join(" ")} ${B[i][0]} ${more} bar alcohol`)}))};
+});
+pour.innerHTML=B.map(([,l],i)=>{
+ const o=LOOK[l],w=half(o.b,400),gy=BH-GH,stem=o.stem?`<path d="M0 ${gy+62}V${BH-3}M-20 ${BH-2}H20" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>`:"";
+ return `<svg data-n="${i}"><defs><clipPath id="cb${i}"><path d="${outline(o.b,5)}"/></clipPath><clipPath id="cg${i}"><path d="${outline(o.g,3)}"/></clipPath>`+
+ `<linearGradient id="gl${i}"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".2" stop-color="#fff" stop-opacity=".03"/><stop offset=".75" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>`+
+ `<g class="bt"><path d="${outline(o.b,0)}" fill="${o.glass}" fill-opacity=".34" stroke="${o.glass}" stroke-width="2.5"/>`+
+ `<g clip-path="url(#cb${i})"><rect class="lq" x="-70" y="0" width="140" height="${BH}" fill="${o.liq}" fill-opacity=".9"/><ellipse class="sf" ry="4" fill="#fff" fill-opacity=".35"/></g>`+
+ `<path d="${outline(o.b,0)}" fill="url(#gl${i})"/>`+
+ `<path d="M${-w+11} 300V520" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>`+
+ `<path d="${outline(o.b.slice(0,2),0)}" fill="${o.cap}"/>`+
+ `<rect x="${-w+1}" y="318" width="${2*w-2}" height="112" fill="#f3e8d2"/><path d="M${-w+7} 326H${w-7}M${-w+7} 422H${w-7}" stroke="#a8763a" stroke-width="1.5"/>`+
+ `<text y="378" font-size="27" fill="#3a1f10">${o.tag}</text><text y="400" font-size="12" fill="#8a5a2a">Hidden Creek</text></g>`+
+ `<g class="gs">${stem}<g transform="translate(0 ${gy})"><path d="${outline(o.g,0)}" fill="#1a100a" fill-opacity=".55" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`+
+ `<g clip-path="url(#cg${i})"><rect class="gq" x="-40" y="0" width="80" height="${GH}" fill="${o.liq}"/>${o.foam?`<rect class="fm" x="-40" y="0" width="80" height="15" fill="#fff4dc"/>`:""}`+
+ `${o.ice?`<g fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".5"><rect x="-21" y="70" width="21" height="21" rx="4" transform="rotate(-9 -10 80)"/><rect x="2" y="62" width="20" height="20" rx="4" transform="rotate(14 12 72)"/></g>`:""}</g></g></g></svg>`;
+}).join("");
+const pics2=[...pour.children].map(s=>({s,bt:s.querySelector(".bt"),gs:s.querySelector(".gs"),lq:s.querySelector(".lq"),sf:s.querySelector(".sf"),gq:s.querySelector(".gq"),fm:s.querySelector(".fm")}));
+const PB={on:false,top:Infinity,shelf:0,foot:0,s:1,cx:0,gx:0,maxX:0,rows:[],secs:[],cur:-1,mix:[],raf:0,t:0};
+
+/* how far right the bottle and its glass reach at height v (bottle units), with soft ends so rows glide */
+function reach(l,v){
+ const o=LOOK[l],s=PB.s,ry=clamp((v+70)/70)*clamp((BH+50-v)/50);
+ let x=(PB.cx+half(o.b,clamp(v,0,BH))*s)*ease(ry);
+ const g=v-(BH-GH),gt=o.g[0][0],rg=clamp((g-gt+80)/80)*clamp((GH+50-g)/50);
+ return Math.max(x,(PB.gx+35*s)*ease(rg));
+}
+function pubSize(){
+ const vw=S.vw,avail=S.vh-S.navH;
+ const s=PB.s=Math.max(.42,Math.min(vw<600?vw*.128/62:vw*.09/62,avail*.88/BH,1.25));
+ const pad=vw<700?12:vw<1000?30:60;
+ PB.cx=pad+62*s;PB.gx=PB.cx+62*s;PB.maxX=PB.gx+35*s;
+ PB.gap=vw<600?14:28;
+ pour.style.height=BH*s+"px";
+ for(const p of pics2){
+  p.s.style.width=PB.maxX+"px";p.s.style.height=BH*s+"px";
+  p.bt.setAttribute("transform",`translate(${PB.cx} 0) scale(${s})`);
+  p.gs.setAttribute("transform",`translate(${PB.gx} 0) scale(${s})`);
+ }
+ const left=parseFloat(getComputedStyle($("list")).paddingLeft);
+ PB.left=left;
+ shelvesEl.style.width=Math.min(560,vw-PB.maxX-PB.gap-16)+"px";
+}
+function pubMeasure(y){
+ PB.on=!pub.hidden;
+ if(!PB.on){PB.top=Infinity;PB.rows=[];PB.secs=[];return}
+ PB.top=pub.getBoundingClientRect().top+y;
+ PB.shelf=shelvesEl.getBoundingClientRect().top+y;
+ PB.foot=foot.getBoundingClientRect().top+y;
+ PB.max=root.scrollHeight-S.vh;
+ PB.rows=[...shelvesEl.querySelectorAll(".pr")].filter(el=>el.offsetParent!==null).map(el=>{
+  const b=el.getBoundingClientRect();return {el,top:b.top+y,bot:b.bottom+y,x:-1};
+ });
+ PB.secs=shelves.map((s,i)=>({s,i})).filter(o=>!o.s.el.hidden).map(o=>{const b=o.s.el.getBoundingClientRect();return {i:o.i,top:b.top+y,bot:b.bottom+y}});
+}
+function pubFrame(y){
+ const near=PB.on?clamp((S.vh-(PB.top-y))/(S.vh*.7)):0;
+ amb.style.opacity=near.toFixed(3);
+ const s=PB.s,h=BH*s,rest=S.navH+(S.vh-S.navH-h)/2;
+ const top=Math.min(Math.max(rest,PB.shelf-y+24),PB.foot-y-h-12);
+ const show=PB.on&&PB.secs.length&&top<S.vh&&top+h>0;
+ pour.style.visibility=show?"visible":"hidden";
+ if(!show)return;
+ pour.style.transform=`translate3d(0,${top.toFixed(1)}px,0)`;
+ let a=PB.secs[0],last=PB.secs[PB.secs.length-1];
+ for(const c of PB.secs)if(c.top-y<=S.line)a=c;
+ let p=clamp((S.line-(a.top-y))/(a.bot-a.top));
+ if(a===last)p=Math.max(p,clamp(1-(PB.max-y)/220));
+ if(a.i!==PB.cur){
+  PB.from=PB.cur<0?a.i:PB.cur;PB.cur=a.i;PB.t=still.matches?0:performance.now();
+  pics2.forEach((q,i)=>q.s.classList.toggle("on",i===a.i));
+ }
+ const o=LOOK[B[a.i][1]],q=pics2[a.i],ly=LT+(LB-LT)*p;
+ q.lq.setAttribute("y",ly.toFixed(1));q.sf.setAttribute("cy",ly.toFixed(1));q.sf.setAttribute("rx",Math.max(1,half(o.b,ly)-5).toFixed(1));
+ const g0=o.g[0][0]+12,g1=o.g[o.g.length-1][0],gy=g1-(g1-g0)*p;
+ q.gq.setAttribute("y",gy.toFixed(1));
+ if(q.fm){q.fm.setAttribute("y",(gy-9*p).toFixed(1));q.fm.setAttribute("height",(15*p).toFixed(1))}
+ // rows step aside for the glass; for a moment after a change they blend from the old shape to the new one
+ const w=PB.t?ease(clamp((performance.now()-PB.t)/400)):1,l1=B[a.i][1],l0=B[PB.from][1];
+ for(const r of PB.rows){
+  if(r.bot-y<-60||r.top-y>S.vh+60)continue;
+  const v0=(r.top-y-top)/s,v1=(r.bot-y-top)/s,n=Math.max(2,Math.ceil((v1-v0)/14));let x=0;
+  for(let i=0;i<=n;i++){const v=v0+(v1-v0)*i/n;x=Math.max(x,w<1?reach(l0,v)*(1-w)+reach(l1,v)*w:reach(l1,v))}
+  x=x?Math.max(0,Math.round((x+PB.gap*clamp(x/40)-PB.left)*4)/4):0;
+  if(x!==r.x){r.x=x;r.el.style.transform=x?`translate3d(${x}px,0,0)`:""}
+ }
+ if(w<1&&!PB.raf)PB.raf=requestAnimationFrame(()=>{PB.raf=0;pubFrame(scrollY)});
+}
+$("taps").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const c=PB.secs.find(x=>x.i===+b.dataset.b);
+ if(c)scrollTo({top:c.top-S.navH-4,behavior:smooth()});
 });
 
 /* ---------- place settings on the table ---------- */
@@ -315,11 +490,14 @@ function measure(){
   return {el,top:b.top+y+ins,bot:b.bottom+y-ins,m:parseFloat(el.style.marginLeft)||0};
  });
  heads=secs.filter(s=>!s.el.hidden).map(s=>({i:s.i,top:s.el.getBoundingClientRect().top+y}));
+ if(!pub.hidden)heads.push({i:PUB,top:pub.getBoundingClientRect().top+y});
  // bottom padding: the last row can reach the table's middle, and the last visible section (or search results) can reach the top
  const contentEnd=pad.getBoundingClientRect().top+y,footH=foot.offsetHeight;
- const lastTop=heads.length?heads[heads.length-1].top:S.navTop;
- const need=Math.max(S.vh-S.cyS-40,lastTop-S.navH-6+S.vh-contentEnd-footH,S.navTop+S.vh-contentEnd-footH+1,0);
+ const open=shelves.filter(s=>!s.el.hidden);
+ const lastTop=!pub.hidden&&open.length?open[open.length-1].el.getBoundingClientRect().top+y:heads.length?heads[heads.length-1].top:S.navTop;
+ const need=Math.max(pub.hidden?S.vh-S.cyS-40:0,lastTop-S.navH-6+S.vh-contentEnd-footH,S.navTop+S.vh-contentEnd-footH+1,0);
  pad.style.height=Math.ceil(need)+"px";
+ pubMeasure(y);
 }
 
 function size(force){
@@ -337,14 +515,15 @@ function size(force){
  S.cyS=S.navH+(S.vh-S.navH)/2;
  S.line=S.navH+(S.vh-S.navH)*.3;
  S.d=S.R*1.03+(vw<600?10:20);
- measure();frame();
+ pubSize();measure();frame();
 }
 
 function frame(){
  const y=scrollY,R=S.R,d=S.d;
  // until the nav sticks, the table rides with the page just under it; then it settles at the middle of the screen
  const navBottom=Math.max(S.navTop-y,0)+S.navH;
- const cy=Math.max(S.cyS,navBottom+R+S.gap);
+ // ...and it leaves with the last of the food when the bar arrives
+ const cy=Math.min(Math.max(S.cyS,navBottom+R+S.gap),PB.top-y-R-(heads.length&&heads[0].i===PUB?90:10));
  tw.style.transform=`translate3d(0,${(cy-R).toFixed(1)}px,0)`;
  spin.style.transform=still.matches?"none":`rotate(${(-y/(R*.64)*57.29578).toFixed(2)}deg)`;
  // rows hug the rim: one write per row that actually moved, no reads
@@ -354,6 +533,7 @@ function frame(){
   const m=Math.abs(dy)<d?Math.round(Math.sqrt(d*d-dy*dy)*4)/4:0;
   if(m!==r.m){r.m=m;r.el.style.marginLeft=m?m+"px":""}
  }
+ pubFrame(y);
  // which section is being read
  let a=heads.length?heads[0].i:0;
  for(const h of heads){if(h.top-y<=S.line)a=h.i;else break}
@@ -361,7 +541,7 @@ function frame(){
  if(a!==cur){
   cur=a;
   chips.forEach((c,i)=>c.setAttribute("aria-current",i===a?"true":"false"));
-  if(!query)setPlates(M[a][1].map(x=>x[4]));
+  if(!query&&M[a])setPlates(M[a][1].map(x=>x[4]));
   const c=chips[a];
   if(!bar.classList.contains("searching"))chipsEl.scrollTo({left:c.offsetLeft-chipsEl.clientWidth/2+c.offsetWidth/2,behavior:smooth()});
  }
@@ -407,7 +587,7 @@ function filter(raw){
  query=nq;
  const words=nq?nq.split(" "):[];
  let n=0;const pics=[];
- for(const s of secs){
+ for(const s of [...secs,...shelves]){
   let c=0;
   for(const it of s.items){
    const ok=words.every(w=>it.key.includes(w));
@@ -416,6 +596,7 @@ function filter(raw){
   }
   s.el.hidden=!c;n+=c;
  }
+ pubin.hidden=!!nq;pub.hidden=!!nq&&shelves.every(s=>s.el.hidden);
  $("qclear").hidden=!raw;
  status.hidden=!nq||!n;
  if(nq&&n)status.innerHTML=`<span><b>${n}</b> ${n>1?"items match":"item matches"} “${esc(raw.trim())}”</span><button type="button" data-clear>Clear</button>`;
