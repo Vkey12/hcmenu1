@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hidden Creek orders</title>
+<meta name="theme-color" content="#0c1a14">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* Paper tickets on a walnut counter. Colour always means a stage:
+   orange = new, gold = being prepared, river blue = on the way, leaf green = gazebo in use or item available. */
+:root{color-scheme:dark;
+ --room:#153226;--room2:#1b3d2e;--edge:#2f4f3f;--ivory:#fbf6ec;--sage:#b3c8bb;
+ --walnut:#2b190e;--walnut2:#472a18;
+ --paper:#fbf5e9;--paper2:#efe4d0;--rule:#d9cab0;--ink:#1c2a22;--ink2:#5a5f52;
+ --new:#f08a4b;--new-room:#4b2412;--gold:#edb94a;--gold-room:#42340f;--river:#6fc3cf;--river-room:#123c43;--leaf:#7cc593;--alert:#ffd9a8;
+ --serif:"DM Serif Display",Georgia,"Times New Roman",serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --rail:104px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ivory);font:500 16px/1.4 var(--sans);background:radial-gradient(70% 60% at 100% 0,#2f6a4e,transparent 70%),radial-gradient(60% 50% at 0 100%,#5a3519,transparent 75%),var(--room);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--river);outline-offset:2px}
+button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--edge);background:var(--room2);font-weight:700;cursor:pointer;transition:transform .12s,filter .15s}
+button:active{transform:scale(.97)}
+button.main{background:var(--new);border-color:var(--new);color:#2a1206}
+button.plain{background:none}
+button:disabled{opacity:.5}
+input{width:100%;min-height:50px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:#0b1913;font-size:16px}
+h1,h2,.card h3,.qr h3{font-family:var(--serif);font-weight:400}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* sign in */
+#login{position:relative;min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden}
+#login>img{position:absolute;width:min(125vw,900px);right:55%;top:50%;transform:translateY(-50%);filter:brightness(.75)}
+#login>div{position:relative;width:100%;max-width:390px;display:grid;gap:16px;padding:30px 26px;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #000a}
+#login h1{margin:0;font-size:36px;line-height:1.05}#login p{margin:0}
+#login input{background:#fff;border-color:var(--rule);color:var(--ink)}#login label{color:var(--ink2)}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--sage)}
+.err{color:#a5300f;font-weight:700}.err:empty{display:none}
+
+/* header and tabs */
+header{position:sticky;top:0;z-index:3}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(90deg,#2b190ef2,#2b190e99),url(table.webp) 50% 46%/1500px;border-bottom:3px solid var(--new)}
+.top b{flex:1;font:400 23px/1.1 var(--serif)}
+.who{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--paper);color:var(--walnut);font-weight:800}
+.top button{min-height:44px;border-color:#8b6547;background:#2b190ecc}
+.warn{display:block;width:100%;border:0;border-radius:0;padding:12px 16px;background:var(--alert);color:#2a1607;font-weight:700;text-align:center}
+#tabs{position:fixed;z-index:4;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--walnut);border-top:1px solid #6b4429}
+#tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:58px;padding:4px;border:0;background:none;color:#d5bda3;font-size:13px}
+#tabs button[aria-current=true]{background:var(--paper);color:var(--walnut)}
+#tabs i{position:absolute;top:2px;left:calc(50% + 8px);min-width:22px;padding:2px 6px;border-radius:99px;background:var(--new);color:#2a1206;font:800 12px/18px var(--sans);text-align:center}
+main{padding:16px 14px calc(96px + env(safe-area-inset-bottom));max-width:1500px;margin:auto}
+
+/* summary */
+.sumry{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.sumry div{padding:10px 14px;border-radius:14px;background:#0b1913a6;font-size:13px;line-height:1.25;color:var(--sage)}
+.sumry b{display:block;font:400 30px/1.15 var(--serif);color:var(--c);white-space:nowrap}
+
+/* lanes and tickets */
+.lanes{display:grid;gap:14px;align-items:start}
+.lane{padding:12px;border-radius:20px;background:var(--r)}
+.lane h2{display:flex;align-items:center;gap:10px;margin:2px 4px 12px;font-size:23px;line-height:1.1;color:var(--c)}
+.lane h2 span{margin-left:auto;min-width:32px;padding:0 9px;border-radius:99px;background:var(--c);color:#1a1208;font:800 16px/30px var(--sans);text-align:center}
+.l-new{--c:var(--new);--r:var(--new-room)}.l-gold{--c:var(--gold);--r:var(--gold-room)}.l-river{--c:var(--river);--r:var(--river-room)}
+.stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;align-items:start}
+.none{margin:0;padding:16px 8px;color:var(--ivory);opacity:.82}
+.card{position:relative;padding:16px 16px 14px;border-radius:5px 5px 14px 14px;background:var(--paper);color:var(--ink);border-top:7px solid var(--c,var(--leaf));box-shadow:0 10px 22px #0006}
+.card h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;font-size:25px;line-height:1.1;overflow-wrap:anywhere}
+.card h3 span{flex:none;font:700 13px var(--sans);color:var(--ink2)}
+.card h3 .late{padding:3px 9px;border-radius:99px;background:#a5300f;color:#fff}
+.card ul{list-style:none;margin:12px 0;padding:0;border-top:1px dashed var(--rule)}
+.card li{display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed var(--rule);font-size:17px;font-weight:700;line-height:1.3}
+.card li b{min-width:28px;height:28px;border-radius:8px;background:var(--paper2);text-align:center;line-height:28px;font-weight:800}
+.card small{display:block;color:var(--ink2);font-size:14px;font-weight:600}
+.say{margin:12px 0;padding:10px 12px;border-radius:10px;background:#ffe9b0;font-weight:700;overflow-wrap:anywhere}
+.age{display:inline-block;margin:0 0 10px;padding:3px 11px;border-radius:99px;background:#7a1f33;color:#fff;font-size:13px;font-weight:700}
+.tot{margin:0 0 12px;color:var(--ink2);font-size:14px}.tot b{color:var(--ink);font-size:16px}
+.acts{display:flex;gap:8px}.acts .main{flex:1;background:var(--c,var(--new));border-color:transparent;color:#1a1208}
+.card .plain{border-color:var(--rule);color:var(--ink2)}
+.card .plain.armed{background:#a5300f;border-color:#a5300f;color:#fff}
+.calls{--c:var(--alert);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-bottom:16px}
+.calls .card{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 14px;border:0;border-radius:16px;background:var(--alert)}
+.calls h3{width:100%}.calls p{flex:1;margin:0;font-weight:700}
+.drop{animation:drop .45s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes drop{from{transform:translateY(-22px) rotate(-1.5deg);opacity:0}}
+
+/* gazebos */
+.pagehd{margin:0 2px 14px;font-size:30px;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+.frees{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card.free{padding:14px;border:1.5px dashed #5d8a72;border-radius:14px;background:#0b191366;color:var(--ivory);box-shadow:none}
+.card.free h3{display:block;font-size:19px}.card.free h3 span{display:block;margin-top:4px;color:var(--leaf)}
+.sub{margin:26px 2px 0;font-size:21px;color:var(--leaf)}
+.bill .tot{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:700}.bill .tot b{font:400 28px/1 var(--serif)}
+.bill .acts button{flex:1}.flag{margin:10px 0 0;padding:7px 12px;border-radius:8px;background:var(--new);color:#2a1206;font-weight:800}
+
+/* sold out */
+.sec{margin:16px 0 0;padding:14px;border-radius:20px;background:linear-gradient(120deg,#5a3520,#3a2213)}
+.sec.bar{background:linear-gradient(120deg,#5c1f33,#34121e)}.sec.gone{background:var(--paper2);color:var(--ink)}
+.sec h2{margin:0 4px 12px;font-size:23px;line-height:1.1;color:var(--gold)}.sec.gone h2{color:#a5300f}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:#1408057a;font-weight:700}
+.gone .row{background:var(--paper)}.gone .row small{color:var(--ink2)}
+.row>div{flex:1;min-width:0}.row small{display:block;font-weight:500;color:var(--sage)}
+.row img,.row .mono{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--paper)}
+.row .mono{display:grid;place-items:center;background:var(--walnut2);color:var(--gold)}
+.row button{min-width:104px;padding:0 12px;border-color:var(--leaf);background:none;color:var(--leaf)}
+.row button[aria-pressed=true]{background:var(--new);border-color:var(--new);color:#2a1206}
+.row.out img{filter:grayscale(1)}
+
+/* QR cards */
+#qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:18px}
+.qr{overflow:hidden;border-radius:18px;background:var(--paper);color:var(--ink);text-align:center;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr div{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px;background:#12251c;color:var(--ivory);font:400 18px var(--serif);border-bottom:4px solid var(--new)}
+.qr h3{margin:16px 10px 10px;font-size:29px;line-height:1.05}
+.qr>svg{display:block;width:76%;height:auto;margin:auto;border-radius:12px;background:#fff}.qr p{margin:10px 12px 18px;font-size:14px;font-weight:700}
+.hint{color:var(--sage);margin:10px 0 16px}
+
+@media (min-width:900px){
+ #app{padding-left:var(--rail)}
+ #tabs{inset:0 auto 0 0;width:var(--rail);grid-template-columns:1fr;align-content:start;gap:8px;padding:84px 10px 10px;border:0;border-right:1px solid #6b4429;background:linear-gradient(#2b190ee6,#2b190ef2),url(table.webp) 50% 50%/1500px}
+ #tabs button{min-height:76px}
+ main{padding:20px}
+ .lanes{grid-template-columns:repeat(3,1fr)}.lane{min-height:60vh}
+}
+@media (max-width:480px){.top #me{display:none}.sumry{gap:6px}.sumry div{padding:8px 9px}.sumry b{font-size:23px}#login>img{right:auto;left:50%;top:0;transform:translate(-50%,-50%)}}
+@media print{header,#tabs,.noprint{display:none!important}#app{padding:0}body{background:#fff}main{padding:0;max-width:none}#qrs{grid-template-columns:1fr 1fr;margin:0}.qr{border:1px solid #999}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <img src="table.webp" alt="">
+  <div>
+    <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18c3-1 5 1 8 0s5-3 8-2 4 1 4 1v3H2z" fill="#4fae85"/><path d="M6 15l4-7 3 5 2-3 4 5z" fill="#e8854a"/></svg>
+    <h1>Karibu.<br>Ready for the shift?</h1>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="main">Sign in</button>
+  </div>
+</form>
+<div id="app" hidden>
+  <header>
+    <div class="top"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18c3-1 5 1 8 0s5-3 8-2 4 1 4 1v3H2z" fill="#4fae85"/><path d="M6 15l4-7 3 5 2-3 4 5z" fill="#e8854a"/></svg><b>Hidden Creek</b><span class="who" id="mi" aria-hidden="true"></span><span id="me"></span><button class="plain" id="out">Sign out</button></div>
+    <p class="warn" id="offline" role="alert" style="margin:0" hidden>Not connected. New orders may not be showing.</p>
+    <button class="warn" id="sound" hidden>Tap here to turn on the order sound</button>
+  </header>
+  <nav id="tabs" aria-label="Staff pages">
+    <button data-t="orders"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>Orders<i id="nbusy" hidden></i></button>
+    <button data-t="bills"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10l10-7 10 7zM5 10v11M19 10v11M3 21h18M9 21v-6h6v6"/></svg>Gazebos</button>
+    <button data-t="stock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>Sold out</button>
+    <button data-t="qr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg>QR codes</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<script src="menu.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const kes=n=>"KES "+n.toLocaleString("en-KE");
+const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-new Date(t))/60000));return m<1?"just now":m<60?`${m} min ago`:`${Math.floor(m/60)} h ${m%60} min ago`};
+const view=$("view");
+let db,tab="orders",D=null,armed="",armT,qrBase=location.origin,find="",loading=false,again=false,lastGood=Date.now(),channel;
+
+/* ---------- data ---------- */
+const must=({data,error})=>{if(error)throw error;return data};
+async function load(){
+ if(loading){again=true;return}
+ loading=true;
+ try{
+  const [gazebos,orders,calls,sold]=(await Promise.all([
+   db.from("gazebos").select("*").order("id"),
+   db.from("orders").select("*,visits!inner(closed_at)").is("visits.closed_at",null).order("id"),
+   db.from("calls").select("*").is("done_at",null).order("id"),
+   db.from("sold_out").select("item_key")])).map(must);
+  D={gazebos,orders,calls,sold:new Set(sold.map(s=>s.item_key))};
+  lastGood=Date.now();draw();
+ }catch(e){console.error(e)}
+ loading=false;online();
+ if(again){again=false;load()}
+}
+const online=()=>{$("offline").hidden=Date.now()-lastGood<20000&&navigator.onLine};
+async function act(fn,args){
+ try{
+  const r=must(await db.rpc(fn,args));
+  if(fn==="move_order"&&r===false)note("Someone else already updated that order.");
+  if(r==="open_orders")note("Finish or cancel this gazebo's open orders first.");
+ }catch(e){console.error(e);note("That did not save. Check the connection and try again.")}
+ await load();
+}
+let noteT;
+function note(t){let n=$("note");if(!n){n=document.createElement("p");n.id="note";n.className="warn";n.style.margin=0;n.setAttribute("role","alert");document.querySelector("header").append(n)}n.textContent=t;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,6000)}
+
+/* ---------- views ---------- */
+const gname=id=>esc((D.gazebos.find(g=>g.id===id)||{}).name||"Gazebo "+id);
+const lines=a=>`<ul>${a.map(i=>`<li><b>${i.qty}</b><div>${esc(i.name)}${i.size||i.choice?`<small>${esc([i.size,i.choice].filter(Boolean).join(" · "))}</small>`:""}</div></li>`).join("")}</ul>`;
+// buttons marked data-sure need a second tap, so a slip cannot cancel an order or close a bill
+const sure=(id,label,attrs)=>`<button class="plain${armed===id?" armed":""}" data-sure="${id}" ${attrs}>${armed===id?"Tap again to confirm":label}</button>`;
+const mins=t=>(Date.now()-new Date(t))/60000;
+const LOGO=document.querySelector(".top svg").outerHTML;
+const GLASS=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1 9a5 5 0 0 1-10 0zM12 17v4M8 21h8"/></svg>`;
+// a ticket nobody has accepted after 5 minutes is marked late
+const when=(t,late)=>`<span${late&&mins(t)>=5?` class="late"`:""}>${ago(t)}</span>`;
+function card(o){
+ const next={new:["accepted","Accept"],accepted:["on_the_way","On the way"],on_the_way:["delivered","Delivered"]}[o.status];
+ return `<article class="card ${o.status}" data-id="o${o.id}"><h3>${gname(o.gazebo_id)}${when(o.created_at,o.status==="new")}</h3>${lines(o.items)}`+
+  (o.items.some(i=>i.bar)?`<p class="age">18+ · check age</p>`:"")+(o.note?`<p class="say">${esc(o.note)}</p>`:"")+
+  `<p class="tot"><b>${kes(o.total)}</b> · Order ${o.id}${o.staff_name?` · ${esc(o.staff_name)}`:""}</p>`+
+  `<div class="acts"><button class="main" data-move="${o.id}" data-from="${o.status}" data-to="${next[0]}">${next[1]}</button>${sure("c"+o.id,"Cancel",`data-move="${o.id}" data-from="${o.status}" data-to="cancelled"`)}</div></article>`;
+}
+const LANES=[["new","l-new","New orders","No one is waiting. New orders drop in here."],["accepted","l-gold","Preparing","Orders you accept move here."],["on_the_way","l-river","On the way","Nothing is being carried out."]];
+const V={
+ orders(){
+  const by=s=>D.orders.filter(o=>o.status===s),live=D.orders.filter(o=>o.status!=="cancelled");
+  const used=new Set(D.orders.map(o=>o.gazebo_id)).size;
+  return `<div class="sumry"><div style="--c:var(--new)"><b>${by("new").length+D.calls.length}</b>need a waiter</div><div style="--c:var(--leaf)"><b>${used} of ${D.gazebos.length}</b>gazebos in use</div><div style="--c:var(--gold)"><b>${live.reduce((s,o)=>s+o.total,0).toLocaleString("en-KE")}</b>KES in open bills</div></div>`+
+   (D.calls.length?`<div class="calls">${D.calls.map(c=>`<article class="card new" data-id="c${c.id}"><h3>${gname(c.gazebo_id)}${when(c.created_at,true)}</h3><p>${c.kind==="bill"?"Wants the bill":"Wants a waiter"}</p><button class="main" data-call="${c.id}">I am going</button></article>`).join("")}</div>`:"")+
+   `<div class="lanes">${LANES.map(([st,cls,title,none])=>{const a=by(st);return `<section class="lane ${cls}"><h2>${title}<span>${a.length}</span></h2>${a.length?`<div class="stack">${a.map(card).join("")}</div>`:`<p class="none">${none}</p>`}</section>`}).join("")}</div>`;
+ },
+ bills(){
+  const used=D.gazebos.filter(g=>D.orders.some(o=>o.gazebo_id===g.id)),free=D.gazebos.filter(g=>!used.includes(g));
+  return `<h2 class="pagehd">Gazebos in use (${used.length})</h2>`+(used.length?`<div class="grid">${used.map(g=>{
+   const ok=D.orders.filter(o=>o.gazebo_id===g.id&&o.status!=="cancelled"),sum=new Map();
+   for(const i of ok.flatMap(o=>o.items)){const id=i.key+i.choice+i.price,x=sum.get(id);x?x.qty+=i.qty:sum.set(id,{...i})}
+   return `<article class="card bill"><h3>${esc(g.name)}<span>${ok.length} ${ok.length===1?"order":"orders"}</span></h3>${D.calls.some(c=>c.gazebo_id===g.id&&c.kind==="bill")?`<p class="flag">Asked for the bill</p>`:""}${lines([...sum.values()].map(i=>({...i,size:[i.size,kes(i.price*i.qty)].filter(Boolean).join(" · ")})))}<p class="tot">Total <b>${kes(ok.reduce((s,o)=>s+o.total,0))}</b></p><div class="acts">${sure("b"+g.id,"Paid, close bill",`data-bill="${g.id}"`)}</div></article>`}).join("")}</div>`:`<p class="none">No open bills.</p>`)+
+   (free.length?`<h2 class="sub">Free (${free.length})</h2><div class="frees">${free.map(g=>`<article class="card free"><h3>${esc(g.name)}<span>Free</span></h3></article>`).join("")}</div>`:"");
+ },
+ stock(){
+  const q=find.toLowerCase(),hit=MENU.ITEMS.filter(i=>`${i.name} ${i.size} ${i.section}`.toLowerCase().includes(q));
+  const row=i=>{const out=D.sold.has(i.key);return `<div class="row${out?" out":""}">${i.img?`<img src="i/${i.img}.webp" alt="" width="46" height="46" loading="lazy">`:`<span class="mono">${GLASS}</span>`}<div>${esc(i.name)}${i.size?`<small>${esc(i.size)}</small>`:""}</div><button data-stock="${i.key}" aria-pressed="${out}" aria-label="${esc(`${i.name} ${i.size}: ${out?"sold out":"available"}`)}">${out?"Sold out":"Available"}</button></div>`};
+  const group=(t,a,cls)=>a.length?`<section class="sec${cls||(a[0].bar?" bar":"")}"><h2>${esc(t)}</h2><div class="rows">${a.map(row).join("")}</div></section>`:"";
+  return `<h2 class="pagehd">What has run out?</h2><input id="find" type="search" placeholder="Find a dish or drink" aria-label="Find a dish or drink" value="${esc(find)}">`+
+   (group("Sold out now",hit.filter(i=>D.sold.has(i.key))," gone")+[...new Set(hit.map(i=>i.section))].map(t=>group(t,hit.filter(i=>i.section===t&&!D.sold.has(i.key)))).join("")||`<p class="none">Nothing found.</p>`);
+ },
+ qr(){
+  const base=qrBase.trim().replace(/\/+$/,"");
+  return `<div class="noprint"><h2 class="pagehd">Table cards</h2><label>Website address to print in the codes<input id="base" value="${esc(qrBase)}" inputmode="url"></label><p class="hint">Use the final address of the site. If it changes later, the codes must be printed again.</p><button class="main" id="print">Print all</button></div>`+
+  `<div id="qrs">${D.gazebos.map(g=>{const q=qrcode(0,"M");q.addData(`${base}/?g=${g.code}`);q.make();return `<div class="qr"><div>${LOGO}Hidden Creek</div><h3>${esc(g.name)}</h3>${q.createSvgTag({cellSize:4,margin:16,scalable:true})}<p>Scan to see the menu and order</p></div>`}).join("")}</div>`;
+ }
+};
+const seen=new Set();
+let shown="";
+function draw(){
+ const busy=D.calls.length+D.orders.filter(o=>o.status==="new").length;
+ document.title=(busy?`(${busy}) `:"")+"Hidden Creek orders";
+ for(const b of $("tabs").children)b.setAttribute("aria-current",b.dataset.t===tab);
+ $("nbusy").textContent=busy;$("nbusy").hidden=!busy;
+ const html=V[tab]();
+ if(html!==shown){
+  const f=document.activeElement,id=f&&f.id,at=f&&f.selectionStart;
+  view.innerHTML=shown=html;
+  // only tickets that were not here before drop in
+  for(const c of view.querySelectorAll("[data-id]"))if(!seen.has(c.dataset.id)){seen.add(c.dataset.id);c.classList.add("drop")}
+  if(id==="find"||id==="base"){const n=$(id);n.focus();try{n.setSelectionRange(at,at)}catch{}}
+ }
+ ring();
+}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b&&D){tab=b.dataset.t;armed="";draw();scrollTo(0,0)}};
+view.addEventListener("input",e=>{if(e.target.id==="find"){find=e.target.value;draw()}if(e.target.id==="base"){qrBase=e.target.value;draw()}});
+view.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const d=b.dataset;
+ if(d.sure&&armed!==d.sure){armed=d.sure;clearTimeout(armT);armT=setTimeout(()=>{armed="";draw()},4000);draw();return}
+ armed="";
+ if(b.id==="print")return print();
+ b.disabled=true;
+ if(d.move)act("move_order",{p_id:+d.move,p_from:d.from,p_to:d.to});
+ else if(d.call)act("finish_call",{p_id:+d.call});
+ else if(d.bill)act("close_bill",{p_gazebo:+d.bill});
+ else if(d.stock)act("set_sold_out",{p_key:d.stock,p_out:!D.sold.has(d.stock)});
+ shown="";   // the button was changed by hand, so always redraw after the action
+});
+
+/* ---------- sound: repeats until every new order and call is taken ---------- */
+let audio,rang=0;
+const canPlay=()=>audio&&audio.state==="running";
+function ring(){
+ $("sound").hidden=!!canPlay();
+ if(!D||!canPlay()||Date.now()-rang<3800||!(D.calls.length||D.orders.some(o=>o.status==="new")))return;
+ rang=Date.now();
+ [880,1175,880].forEach((f,i)=>{
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.22;
+  o.frequency.value=f;o.connect(g).connect(audio.destination);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+  o.start(t);o.stop(t+.21);
+ });
+}
+async function awake(){try{if(!document.hidden)await navigator.wakeLock.request("screen")}catch{}}
+async function soundOn(){audio=audio||new AudioContext();try{await audio.resume()}catch{}awake();ring()}
+document.addEventListener("click",()=>{if(!canPlay())soundOn()});
+
+/* ---------- sign in ---------- */
+async function enter(session){
+ if(!session){$("app").hidden=true;$("login").hidden=false;return}
+ const {data:name,error}=await db.rpc("staff_name");
+ if(error||!name){
+  $("login").hidden=false;$("app").hidden=true;
+  $("lerr").textContent=error?"Could not connect. Please try again.":"This account is not on the staff list.";
+  if(!error)await db.auth.signOut();
+  return;
+ }
+ $("login").hidden=true;$("app").hidden=false;$("me").textContent=name;$("mi").textContent=name[0];
+ await load();ring();
+ if(!channel){
+  channel=db.channel("board");
+  for(const table of ["orders","calls","visits","sold_out"])channel.on("postgres_changes",{event:"*",schema:"public",table},()=>load());
+  channel.subscribe();
+ }
+}
+$("login").onsubmit=async e=>{
+ e.preventDefault();$("lerr").textContent="";
+ const f=new FormData(e.target),b=e.target.querySelector("button");b.disabled=true;
+ const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});
+ b.disabled=false;
+ if(error)$("lerr").textContent=error.status===400?"Wrong email or password.":"Could not connect. Please try again.";
+ else enter(data.session);
+};
+$("out").onclick=async()=>{await db.auth.signOut({scope:"local"});location.reload()};
+(async()=>{
+ try{
+  const r=await fetch("/api/config"),c=await r.json();
+  if(!r.ok)throw new Error(c.error);
+  db=supabase.createClient(c.url,c.key);
+  enter((await db.auth.getSession()).data.session);
+ }catch(e){console.error(e);$("login").hidden=false;$("lerr").textContent="The staff page is not set up yet or there is no connection."}
+})();
+const on=()=>db&&!$("app").hidden;
+setInterval(()=>{if(on())load()},8000);              // safety net if live updates drop
+setInterval(()=>{if(on()){online();ring()}},1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&on()){awake();load()}});
+addEventListener("offline",online);addEventListener("online",()=>on()&&load());
+}
+</script>
+</body>
+</html>

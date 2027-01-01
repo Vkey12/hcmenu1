@@ -274,26 +274,10 @@ footer b{color:var(--cream);font-weight:600}
   <p class="arc"><a class="totop" href="#hero" id="totop"><span class="ar" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 12l7-7 7 7"/></svg></span>Back to top</a></p>
 </footer>
 
+<script src="menu.js"></script>
 <script>
 {
-const P=1;
-/* [category, [[name, price KES, popular, note, photo, extra search words]]] */
-const M=[
- ["Choma or wet fry",[["Mbuzi choma",600,P,"1/4 kg","choma","goat dry fry"],["Mbuzi wet fry",650,0,"1/4 kg","mbuzi-wet","goat"],["Chicken (broiler)",400,P,"","chicken-broiler"],["Chicken (kienyeji)",650,0,"","chicken-kienyeji"],["Beef",550,0,"","beef-wet"],["Fish",750,0,"","fish-dry"]]],
- ["Sharing platters",[["Platter for 2",2000,0,"","lunch-platter"],["Platter for 4",4000,0,"","lunch-platter"]]],
- ["Sides",[["Ugali",50,P,"","ugali"],["Chapo",100,P,"","chapati","chapati"],["Chips",200,P,"","chips"]]],
- ["Snacks",[["Mandazi",100,P,"","mandazi"],["Samosas",200,P,"pair","samosa"],["Sausages",200,P,"pair","sausage"],["Eggs",100,0,"pair","egg"]]],
- ["Vinywaji · Drinks",[["Soda",100,P,"300 ml","b-fanta"],["Soda",150,P,"500 ml","b-fanta"],["Chai",100,0,"mug","tea","tea"],["Chai",150,0,"pot","tea-pot","tea"],["Black coffee",100,0,"","coffee"],["Mursik",150,P,"","mursik"],["Fresh milk",100,0,"","milk"],["Del Monte",400,P,"1 litre","delmonte","juice"],["Dawa",100,0,"","dawa"],["Water",100,P,"500 ml","water"],["Water",150,P,"1 litre","water"]]]
-];
-/* The Bar: [section, look, [[name, [[size, price KES], ...], extra search words]]]. Add or change drinks here. */
-const B=[
- ["Beer","beer",[["Tusker Lager",[["500 ml",300],["can",350]]],["Tusker Malt",[["can",350]]],["Tusker Lite",[["can",350]]],["White Cap",[["",300],["can",350]]],["Balozi",[["",300],["can",300]]],["Guinness",[["500 ml",300],["can",350]],"stout"],["Pilsner",[["",300]]],["Heineken",[["",400]]],["Faxe",[["",350]]]]],
- ["Cider & coolers","cider",[["Tusker Cider",[["can",350]]],["Savanna",[["",350]]],["Manyatta",[["",350]]],["Snapp",[["",300]],"snap"],["Smirnoff Black Ice",[["330 ml can",300]]],["Guarana",[["",300]]],["P. Punch",[["",300]]],["Raspberry",[["",300]]]]],
- ["Wine","wine",[["Casa Buena",[["750 ml",1500]]],["Caprice",[["750 ml",1500],["1 L",1800]]],["Blackbird",[["750 ml",2000]]]]],
- ["Whisky","whisky",[["Johnnie Walker Red Label",[["250 ml",1200],["375 ml",1500],["750 ml",3000],["1 L",5500]],"jw"],["Johnnie Walker Black Label",[["250 ml",1500],["375 ml",2250],["750 ml",5000],["1 L",6000]],"jw"],["Black & White",[["250 ml",650],["350 ml",1000],["750 ml",2000],["1 L",3000]]],["VAT 69",[["375 ml",1300],["750 ml",2500]],"vat69"],["Bond 7",[["250 ml",600],["350 ml",1000],["750 ml",1700]],"bond7"],["Grant's",[["750 ml",2800]],"grants"],["Jameson",[["750 ml",4500],["1 L",5500]]],["Jack Daniel's",[["350 ml",3500]],"daniels"],["Singleton 12 years",[["",8000]]]]],
- ["Gin, vodka & cane","clear",[["Gilbey's Gin",[["250 ml",600],["350 ml",1000],["750 ml",1800]],"gilbeys"],["Gordon's Dry Gin",[["350 ml",1350],["750 ml",2800]],"gordons"],["Gordon's Sicilian Lemon",[["750 ml",2800]],"gordons"],["Smirnoff Vodka",[["250 ml",650],["375 ml",1000],["750 ml",2000]]],["Chrome Vodka",[["750 ml",850]]],["Triple Ace",[["250 ml",350],["750 ml",800]]],["KC Smooth",[["250 ml",400],["350 ml",600],["750 ml",1000]],"kenya cane"],["KC Ginger",[["250 ml",400],["750 ml",1000]],"kenya cane"],["KC Pineapple",[["250 ml",400],["750 ml",1000]],"kenya cane"]]],
- ["Brandy, rum & cream","brandy",[["Viceroy",[["250 ml",650],["350 ml",1000],["750 ml",2000]]],["Richot",[["250 ml",600],["350 ml",1000],["750 ml",2000]]],["County",[["750 ml",1000]]],["Captain Morgan Gold",[["250 ml",550],["750 ml",1700]]],["Captain Morgan Muck Pit",[["250 ml",600],["750 ml",1500]],"muckpit"],["Amarula",[["375 ml",1500]],"liqueur"]]]
-];
+const {M,B}=MENU;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -622,7 +606,9 @@ qi.addEventListener("blur",()=>setTimeout(()=>size(true),250));
 size(true);
 document.fonts&&document.fonts.ready.then(()=>size(true));
 addEventListener("load",()=>size(true));
+addEventListener("menu:resize",()=>size(true));
 }
 </script>
+<script src="order.js"></script>
 </body>
 </html>
